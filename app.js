@@ -371,7 +371,14 @@ function renderFilteredWork() {
   if (filteredItems.length === 0 && dashboardState.items.length > 0) {
     updateEmptyState({ isEmpty: true });
   } else if (dashboardState.items.length === 0) {
-    updateEmptyState({ isEmpty: true, title: "No work items yet", message: "There are no jobs in the current dataset." });
+    const isEmptyPreview = dashboardState.previewScenario === "empty";
+    updateEmptyState({
+      isEmpty: true,
+      title: isEmptyPreview ? "Empty dataset preview" : "No work items yet",
+      message: isEmptyPreview
+        ? "This preview intentionally contains no work items. Resetting filters will keep this dataset empty."
+        : "There are no jobs in the current dataset.",
+    });
   } else {
     updateEmptyState({ isEmpty: false });
   }
@@ -569,7 +576,52 @@ function validateData(workData, metadata) {
   };
 }
 
-function renderDashboard(workData, metadata) {
+function getPreviewScenario() {
+  try {
+    const requestedScenario = new URLSearchParams(window.location.search).get("scenario");
+    return requestedScenario === "empty" || requestedScenario === "overloaded" ? requestedScenario : "normal";
+  } catch {
+    return "normal";
+  }
+}
+
+function createOverloadedItems(items) {
+  const overloadedItems = items.map((item) => ({
+    ...item,
+    owners: Array.isArray(item.owners) ? [...item.owners] : item.owners,
+  }));
+  const usedIds = new Set(items.map((item) => String(item.id)));
+
+  for (let copyNumber = 2; copyNumber <= 5; copyNumber += 1) {
+    for (const item of items) {
+      const baseId = String(item.id);
+      let generatedId = `${baseId}-COPY-${copyNumber}`;
+      let collisionNumber = 2;
+      while (usedIds.has(generatedId)) {
+        generatedId = `${baseId}-COPY-${copyNumber}-${collisionNumber}`;
+        collisionNumber += 1;
+      }
+      usedIds.add(generatedId);
+      overloadedItems.push({
+        ...item,
+        id: generatedId,
+        owners: Array.isArray(item.owners) ? [...item.owners] : item.owners,
+      });
+    }
+  }
+
+  return overloadedItems;
+}
+
+function applyPreviewScenario(workData, scenario) {
+  if (scenario === "empty") return { data: { ...workData, items: [] }, label: "Empty dataset preview" };
+  if (scenario === "overloaded") {
+    return { data: { ...workData, items: createOverloadedItems(workData.items) }, label: "5× overloaded preview" };
+  }
+  return { data: workData, label: "" };
+}
+
+function renderDashboard(workData, metadata, previewScenario = "normal", previewLabel = "") {
   const { today, items, people, clients } = validateData(workData, metadata);
   const peopleByInitials = new Map(people.filter((person) => person?.initials).map((person) => [person.initials, person]));
   const clientByName = new Map(clients.filter((client) => client?.name).map((client) => [client.name, client]));
@@ -590,12 +642,13 @@ function renderDashboard(workData, metadata) {
     peopleByInitials,
     clientByName,
     searchIndex: buildSearchIndex(items, peopleByInitials),
+    previewScenario,
   };
 
   populateReferenceDate(today);
   populateClientNavigation(clients, items);
   populateOwnerFilter(people);
-  setText("subtitle", `${items.length} items across ${uniqueClients.size} clients`);
+  setText("subtitle", `${items.length} items across ${uniqueClients.size} clients${previewLabel ? ` · ${previewLabel}` : ""}`);
   setText("overdue-count", String(overdue.length));
   setText("blocked-count", String(blocked.length));
   setText("due-today-count", String(dueToday.length));
@@ -647,7 +700,9 @@ async function main() {
         .then((metadata) => ({ metadata, error: null }))
         .catch((error) => ({ metadata: { people: [], clients: [] }, error })),
     ]);
-    renderDashboard(workData, metadataResult.metadata);
+    const previewScenario = getPreviewScenario();
+    const preview = applyPreviewScenario(workData, previewScenario);
+    renderDashboard(preview.data, metadataResult.metadata, previewScenario, preview.label);
     if (metadataResult.error) {
       console.warn("People and client metadata could not be loaded; rendering work with fallback labels.", metadataResult.error);
       setText("footer-context", `Reference date: ${formatDate(workData.today, { includeYear: true })} · People and client details are unavailable.`);

@@ -129,6 +129,8 @@ a {
 /* App shell, sidebar, and top navigation                                     */
 /* -------------------------------------------------------------------------- */
 .app-shell {
+  width: 100%;
+  min-width: 0;
   min-height: 100vh;
 }
 
@@ -281,6 +283,7 @@ a {
 }
 
 .main-shell {
+  width: calc(100% - var(--sidebar-width));
   min-width: 0;
   min-height: 100vh;
   margin-left: var(--sidebar-width);
@@ -595,7 +598,9 @@ h1 {
 /* -------------------------------------------------------------------------- */
 .work-filters {
   display: grid;
-  grid-template-columns: minmax(180px, 1.5fr) repeat(4, minmax(115px, 1fr)) minmax(170px, 1.2fr) auto;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: end;
   gap: 11px;
   margin: 0 0 15px;
@@ -603,6 +608,10 @@ h1 {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface);
+}
+
+.work-filters .filter-field:first-child {
+  grid-column: span 2;
 }
 
 .filter-field {
@@ -659,6 +668,8 @@ h1 {
   color: var(--ink-soft);
   font-size: 12px;
   font-weight: 600;
+  min-width: 0;
+  max-width: 100%;
   white-space: nowrap;
   cursor: pointer;
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
@@ -682,11 +693,14 @@ select:disabled {
 /* Desktop table and mobile card view                                         */
 /* -------------------------------------------------------------------------- */
 .work-display {
+  width: 100%;
   min-width: 0;
 }
 
 .table-container {
+  width: 100%;
   max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -968,6 +982,7 @@ select:disabled {
   }
 
   .main-shell {
+    width: 100%;
     margin-left: 0;
   }
 

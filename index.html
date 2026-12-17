@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>All work · Workspace</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,48 +11,200 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="brand">Workspace</div>
-    <nav>
-      <p class="nav-label">Production</p>
-      <a class="nav-link is-active" href="#">All work</a>
-      <a class="nav-link" href="#">Shoots</a>
-      <a class="nav-link" href="#">Post</a>
-      <a class="nav-link" href="#">Deliveries</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Workspace sidebar">
+      <a class="brand" href="#all-work" aria-label="Workspace home">Workspace</a>
 
-      <p class="nav-label">Clients</p>
-      <div id="client-links"></div>
+      <nav aria-label="Primary navigation">
+        <p class="nav-label">Production</p>
+        <a class="nav-link is-active" href="#all-work" aria-current="page">All work</a>
 
-      <p class="nav-label">Internal</p>
-      <a class="nav-link" href="#">Admin</a>
-      <a class="nav-link" href="#">Hiring</a>
-    </nav>
-  </aside>
+        <p class="nav-label">Clients</p>
+        <div id="client-links" aria-label="Client navigation"></div>
+      </nav>
 
-  <main class="main">
-    <header class="page-head">
-      <p class="eyebrow">Production</p>
-      <h1>All work</h1>
-      <p class="subtitle" id="subtitle"></p>
-    </header>
+      <section class="profile" aria-label="User profile">
+        <span class="profile-avatar" aria-hidden="true">—</span>
+        <div class="profile-details">
+          <span class="profile-name">Workspace member</span>
+          <span class="profile-role">Team profile</span>
+        </div>
+        <button class="profile-menu-button" type="button" aria-label="Open profile menu" aria-haspopup="true">•••</button>
+      </section>
+    </aside>
 
-    <table class="work-table">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Title</th>
-          <th>Client</th>
-          <th>Brand</th>
-          <th>Type</th>
-          <th>Status</th>
-          <th>Priority</th>
-          <th>Owners</th>
-          <th>Due</th>
-        </tr>
-      </thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </main>
+    <div class="main-shell">
+      <header class="top-header">
+        <button class="mobile-nav-toggle" id="mobile-nav-toggle" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">Menu</button>
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="#workspace">Workspace</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">All work</span>
+        </nav>
+        <p class="workspace-date" id="workspace-date"><span class="visually-hidden">Reference date: </span><time id="reference-date"></time></p>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch color theme">Theme</button>
+      </header>
+
+      <main class="main" id="all-work">
+        <header class="page-head">
+          <p class="eyebrow">Production</p>
+          <h1>All work</h1>
+          <p class="subtitle" id="subtitle" aria-live="polite" aria-atomic="true"></p>
+          <p class="reference-context">Deadlines are shown relative to <time id="reference-date-context"></time>.</p>
+        </header>
+
+        <section class="summary-section" aria-label="Work summary" aria-live="polite" aria-atomic="false">
+          <h2 class="visually-hidden">Work summary</h2>
+          <article class="summary-card" aria-labelledby="overdue-summary-label">
+            <h3 id="overdue-summary-label">Overdue active jobs</h3>
+            <p class="summary-value" id="overdue-count">—</p>
+          </article>
+          <article class="summary-card" aria-labelledby="blocked-summary-label">
+            <h3 id="blocked-summary-label">Blocked jobs</h3>
+            <p class="summary-value" id="blocked-count">—</p>
+          </article>
+          <article class="summary-card" aria-labelledby="today-summary-label">
+            <h3 id="today-summary-label">Active jobs due today</h3>
+            <p class="summary-value" id="due-today-count">—</p>
+          </article>
+          <article class="summary-card" aria-labelledby="active-summary-label">
+            <h3 id="active-summary-label">Total active jobs</h3>
+            <p class="summary-value" id="active-count">—</p>
+          </article>
+        </section>
+
+        <section class="attention-section" aria-labelledby="attention-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Act now</p>
+              <h2 id="attention-heading">Needs attention</h2>
+            </div>
+            <p class="overlap-note">A job may appear in both lists when it is overdue and blocked.</p>
+          </div>
+          <div class="attention-grid">
+            <section class="attention-group" aria-labelledby="overdue-heading">
+              <h3 id="overdue-heading">Overdue <span id="overdue-list-count"></span></h3>
+              <ul class="job-list" id="overdue-jobs" aria-live="polite" aria-label="Overdue active jobs"></ul>
+            </section>
+            <section class="attention-group" aria-labelledby="blocked-heading">
+              <h3 id="blocked-heading">Blocked <span id="blocked-list-count"></span></h3>
+              <ul class="job-list" id="blocked-jobs" aria-live="polite" aria-label="Blocked jobs"></ul>
+            </section>
+          </div>
+        </section>
+
+        <section class="schedule-section" aria-labelledby="schedule-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Plan the day</p>
+              <h2 id="schedule-heading">Today and upcoming</h2>
+            </div>
+          </div>
+          <div class="schedule-grid">
+            <section class="schedule-group" aria-labelledby="today-heading">
+              <h3 id="today-heading">Due today <span id="today-list-count"></span></h3>
+              <ul class="job-list" id="today-jobs" aria-live="polite" aria-label="Active jobs due today"></ul>
+            </section>
+            <section class="schedule-group" aria-labelledby="upcoming-heading">
+              <h3 id="upcoming-heading">Upcoming <span id="upcoming-list-count"></span></h3>
+              <ul class="job-list" id="upcoming-jobs" aria-live="polite" aria-label="Upcoming active jobs ordered by due date"></ul>
+            </section>
+          </div>
+          <p class="completed-context" id="completed-context" aria-live="polite"></p>
+        </section>
+
+        <section class="all-work-section" aria-labelledby="all-work-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Full list</p>
+              <h2 id="all-work-heading">All work</h2>
+            </div>
+            <p id="results-count" aria-live="polite" aria-atomic="true"></p>
+          </div>
+
+          <form class="work-filters" id="work-filters" role="search" aria-label="Filter work">
+            <div class="filter-field">
+              <label for="work-search">Search work</label>
+              <input id="work-search" name="search" type="search" placeholder="Search title or ID">
+            </div>
+            <div class="filter-field">
+              <label for="client-filter">Client</label>
+              <select id="client-filter" name="client"><option value="">All clients</option></select>
+            </div>
+            <div class="filter-field">
+              <label for="status-filter">Status</label>
+              <select id="status-filter" name="status">
+                <option value="">All statuses</option>
+                <option value="todo">To do</option>
+                <option value="in_progress">In progress</option>
+                <option value="client_review">Client review</option>
+                <option value="blocked">Blocked</option>
+                <option value="done">Done</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label for="priority-filter">Priority</label>
+              <select id="priority-filter" name="priority">
+                <option value="">All priorities</option>
+                <option value="low">Low</option>
+                <option value="normal">Normal</option>
+                <option value="high">High</option>
+                <option value="urgent">Urgent</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label for="owner-filter">Owner</label>
+              <select id="owner-filter" name="owner"><option value="">All owners</option></select>
+            </div>
+            <div class="filter-field">
+              <label for="sort-order">Sort by</label>
+              <select id="sort-order" name="sort">
+                <option value="due-asc">Due date, soonest first</option>
+                <option value="due-desc">Due date, latest first</option>
+                <option value="priority">Priority</option>
+                <option value="title">Title</option>
+              </select>
+            </div>
+            <button class="clear-filters" id="clear-filters" type="reset">Clear filters</button>
+          </form>
+
+          <div class="work-display">
+            <div class="table-container">
+              <table class="work-table" aria-describedby="results-count">
+                <caption class="visually-hidden">All work items with client, brand, type, status, priority, owners, and due date</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Title</th>
+                    <th scope="col">Client</th>
+                    <th scope="col">Brand</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Priority</th>
+                    <th scope="col">Owners</th>
+                    <th scope="col">Due</th>
+                  </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+              </table>
+            </div>
+            <div class="work-cards" id="work-cards" aria-label="Work items in card view"></div>
+          </div>
+
+          <div class="empty-state" id="empty-state" role="status" hidden>
+            <h3>No work found</h3>
+            <p>No jobs match the current search and filters.</p>
+            <button class="reset-empty-state" id="reset-empty-state" type="button">Reset filters</button>
+          </div>
+        </section>
+      </main>
+
+      <footer class="page-footer">
+        <p>Workspace · All work</p>
+        <p id="footer-context"></p>
+      </footer>
+    </div>
+  </div>
 
   <script type="module" src="app.js"></script>
 </body>

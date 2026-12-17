@@ -19,6 +19,9 @@ const PRIORITY_ORDER = { urgent: 0, high: 1, normal: 2, low: 3 };
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 let dashboardState = null;
 let filterControlsBound = false;
+let themeControlBound = false;
+let mobileNavigationBound = false;
+const THEME_STORAGE_KEY = "workspace-theme";
 
 const byId = (id) => document.getElementById(id);
 
@@ -419,9 +422,113 @@ function bindFilterControls() {
     clientFilter.value = link.dataset.client;
     updateClientNavigationState();
     renderFilteredWork();
+    closeMobileNavigation();
   });
 
   byId("reset-empty-state")?.addEventListener("click", resetWorkFilters);
+}
+
+function getPreferredTheme() {
+  try {
+    const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (savedTheme === "light" || savedTheme === "dark") return savedTheme;
+  } catch {
+    // Storage can be disabled by browser privacy settings; use system preference.
+  }
+
+  try {
+    return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
+
+function applyTheme(theme) {
+  const normalizedTheme = theme === "dark" ? "dark" : "light";
+  const root = document.documentElement;
+  if (root) root.dataset.theme = normalizedTheme;
+
+  const toggle = byId("theme-toggle");
+  if (toggle) {
+    const nextTheme = normalizedTheme === "dark" ? "light" : "dark";
+    const label = `Switch to ${nextTheme} theme`;
+    toggle.setAttribute("aria-label", label);
+    toggle.title = label;
+    toggle.setAttribute("aria-pressed", String(normalizedTheme === "dark"));
+  }
+}
+
+function initializeThemeControl() {
+  if (themeControlBound) return;
+  themeControlBound = true;
+
+  applyTheme(getPreferredTheme());
+  byId("theme-toggle")?.addEventListener("click", () => {
+    const root = document.documentElement;
+    const nextTheme = root?.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(nextTheme);
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+    } catch {
+      // Theme remains active for this page load when persistent storage is unavailable.
+    }
+  });
+}
+
+function isMobileViewport() {
+  try {
+    if (typeof window.matchMedia === "function") return window.matchMedia("(max-width: 767px)").matches;
+  } catch {
+    // Fall through to the viewport width when media queries are unavailable.
+  }
+  return window.innerWidth <= 767;
+}
+
+function closeMobileNavigation() {
+  const toggle = byId("mobile-nav-toggle");
+  if (!toggle) return;
+  toggle.setAttribute("aria-expanded", "false");
+  toggle.setAttribute("aria-label", "Open navigation");
+  toggle.title = "Open navigation";
+}
+
+function initializeMobileNavigation() {
+  if (mobileNavigationBound) return;
+  mobileNavigationBound = true;
+
+  const toggle = byId("mobile-nav-toggle");
+  const sidebar = byId("sidebar");
+  if (!toggle || !sidebar) return;
+
+  toggle.addEventListener("click", () => {
+    if (!isMobileViewport()) {
+      closeMobileNavigation();
+      return;
+    }
+    const isExpanded = toggle.getAttribute("aria-expanded") === "true";
+    const shouldExpand = !isExpanded;
+    toggle.setAttribute("aria-expanded", String(shouldExpand));
+    const label = shouldExpand ? "Close navigation" : "Open navigation";
+    toggle.setAttribute("aria-label", label);
+    toggle.title = label;
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!isMobileViewport() || toggle.getAttribute("aria-expanded") !== "true") return;
+    if (sidebar.contains(event.target) || toggle.contains(event.target)) return;
+    closeMobileNavigation();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+      closeMobileNavigation();
+      toggle.focus();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (!isMobileViewport()) closeMobileNavigation();
+  });
 }
 
 function populateReferenceDate(today) {
@@ -550,4 +657,6 @@ async function main() {
   }
 }
 
+initializeThemeControl();
+initializeMobileNavigation();
 main();

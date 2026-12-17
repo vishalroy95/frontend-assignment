@@ -1056,6 +1056,18 @@ select:disabled {
     padding-top: 4px;
   }
 
+  .attention-section > .section-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .attention-section .overlap-note {
+    max-width: none;
+    padding-top: 0;
+    text-align: left;
+  }
+
   .work-filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
@@ -1125,6 +1137,29 @@ select:disabled {
   .work-cards .due {
     color: var(--ink-soft);
     font-size: 12px;
+  }
+
+  .work-cards .card-details > div {
+    display: flex;
+    min-width: 0;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .work-cards .card-detail-label {
+    flex: 0 0 auto;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .work-cards .card-detail-label::after {
+    margin-right: 2px;
+    content: ":";
+  }
+
+  .work-cards .card-detail-value {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .page-footer {

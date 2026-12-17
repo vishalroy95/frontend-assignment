@@ -432,6 +432,17 @@ function bindFilterControls() {
     closeMobileNavigation();
   });
 
+  const allWorkLink = document.querySelector(".sidebar nav > a.nav-link");
+  allWorkLink?.addEventListener("click", () => {
+    const clientFilter = byId("client-filter");
+    if (clientFilter?.value) {
+      clientFilter.value = "";
+      updateClientNavigationState();
+      renderFilteredWork();
+    }
+    closeMobileNavigation();
+  });
+
   byId("reset-empty-state")?.addEventListener("click", resetWorkFilters);
 }
 

@@ -1,58 +1,82 @@
-# Frontend assignment: "What do I do first?"
+# All Work Dashboard
 
-This repo is a working copy of one screen from a production studio's work tracker: **All work**, a list of 50 jobs across 5 clients. Every item has the same visual weight, so the late and blocked work hides among the rest.
+## Project Overview
 
-![The starting screen](docs/starting-screen.png)
+This project redesigns an All Work screen for a work management application. It helps a team manage client jobs, deadlines, priorities, owners, and work status in one dashboard.
 
-All names, clients and brands in this repo are made up.
+## Key User Questions
 
-## Your task
+The dashboard is organized to answer:
 
-**1. Decide what matters (in your notes).** Write down the 3 questions a person opening this screen at 10 am most wants answered.
+1. What needs my attention right now?
+2. What needs to be completed today and next?
+3. Who owns the work, and which client is affected?
 
-**2. Redesign the screen so each of those questions can be answered in under 5 seconds.** You may remove, group, hide behind a click, or reorder anything. You may not drop information the person needs.
+## Features
 
-**3. Build it here.** Change this page in place: HTML/CSS/JS, or move it to React or any framework you like. It must:
+- KPI cards for overdue active jobs, blocked jobs, active jobs due today, and total active jobs.
+- Separate overdue and blocked lists, with an explanation that a job can appear in both.
+- Active jobs due today and upcoming, ordered by deadline.
+- Search across work IDs, titles, clients, brands, work types, owner initials, names, and roles.
+- Client, status, priority, and owner filters, plus sorting and clear filters.
+- Light and dark themes, with the selected theme saved in the browser.
+- Responsive desktop table and mobile card layouts.
+- Empty and overloaded preview scenarios.
 
-- work on a laptop screen and a phone screen, in light and dark themes
-- read the real data from `data/` (filters must work on the data, not on a hard-coded mockup)
-- show three states: normal, empty (no data), and overloaded (5x the normal data)
+## Design Decisions
 
-**Time:** about 5 hours in total. Take up to 5 days.
+The summary cards and attention lists bring urgent work to the top of the page. Today and upcoming deadlines are grouped separately to support planning. Owners, clients, and their brands remain visible alongside each job so responsibility and affected accounts are easy to scan. Search and filters sit with the complete work list, keeping detailed records available without crowding the attention sections.
 
-**AI tools are allowed.** Add a short note on how you used them.
+Completed jobs remain accessible in All Work, but are excluded from overdue, due-today, and upcoming active-work sections.
 
-## Run it
+## Dataset
 
-No install needed. From this folder:
+The dashboard reads two local JSON files:
+
+- `data/work-items.json` contains the reference date in `today` and the work `items`. Each item includes an `id`, `title`, `client`, `brand`, `type`, `status`, `priority`, `owners` (team-member initials), and `due` date.
+- `data/people-and-clients.json` maps team-member initials to names and roles, and lists clients with their brands.
+
+Deadline calculations use the `today` value from the work-items file, not the computer's current date. The included dataset has 50 work items across five clients.
+
+## Preview Scenarios
+
+Open one of these paths while the local server is running:
+
+- Normal dataset: `/`
+- Empty dataset: `/?scenario=empty`
+- Overloaded dataset: `/?scenario=overloaded`
+
+Overloaded mode derives 250 records from the original 50 by making five copies with unique IDs. It does not modify the source JSON files.
+
+## Tech Stack
+
+- HTML
+- CSS
+- Vanilla JavaScript
+- JSON data files
+
+There is no build step or package installation.
+
+## Run Locally
+
+From the project directory, start Python's HTTP server:
 
 ```bash
-python3 -m http.server 8000
-# or: npx serve .
+py -m http.server 8000
 ```
 
-Then open http://localhost:8000. (Opening `index.html` directly won't load the data, because browsers block `fetch` from `file://`.)
+Then open [http://localhost:8000](http://localhost:8000). Serve the files over HTTP so the browser can fetch the JSON data; opening `index.html` directly with `file://` does not support that data-loading flow.
 
-## The data
+## Responsive Design and Accessibility
 
-- `data/work-items.json`: `today` (treat this as the current date) and the 50 `items`. Each has `id`, `title`, `client`, `brand`, `type`, `status` (`todo`, `in_progress`, `client_review`, `blocked`, `done`), `priority` (`low`, `normal`, `high`, `urgent`), `owners` (initials) and `due` (YYYY-MM-DD).
-- `data/people-and-clients.json`: who the initials belong to, and each client's brands.
+The layout adapts from a desktop sidebar and work table to a mobile navigation drawer and job cards. Filter controls wrap for narrower screens, and the table can scroll within its own container where needed. The interface includes labeled form controls, semantic table headers, accessible names for icon or utility buttons, keyboard focus styling, and reduced-motion support. These are implementation details, not a claim of full WCAG conformance; visual and assistive-technology behavior should be checked in target browsers.
 
-You may add fields if your design needs them; say which and why.
+## AI Usage
 
-## How to submit
+ChatGPT was used to help plan and review the work. Codex assisted with implementation. Changes were developed iteratively with human review and testing; AI-generated suggestions were checked against the repository and dataset.
 
-1. Click **Use this template** (or fork) to make your own copy, and work there. Please don't open pull requests against this repo.
-2. Commit as you go: we read your commit history to see how the design changed.
-3. Deploy it (Vercel, Netlify or GitHub Pages) and send us:
-   - the link to your repo
-   - the live link
-   - a short note (max 1 page): your 3 questions, and what you removed, grouped and moved, and why.
+## Known Limitations
 
-## What we look at
-
-- **Clarity and hierarchy:** the 3 questions are answerable at a glance; late work is obvious without reading.
-- **What you cut or grouped, and why:** clear reasons tied to what the person needs.
-- **Built page quality:** the live link works on phone and laptop, with real data and both themes.
-- **States and real data:** empty and overloaded states handled well.
-- **Consistency:** the same spacing, type sizes and colours throughout.
+- The profile menu button is present, but a profile menu has not been implemented.
+- The interface has not been verified in a real browser at every viewport or with assistive technology as part of this project documentation update.
+- Inter, JetBrains Mono, and Newsreader are requested from Google Fonts, so those typefaces depend on network access; local fallback fonts are defined in the CSS.
